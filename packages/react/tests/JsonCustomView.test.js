@@ -61,6 +61,9 @@ describe('JsonCustomView', () => {
 
     expect(onRender).toHaveBeenCalledTimes(1);
     expect(onRender.mock.calls[0][0].isRendered).toBe(false);
+    expect(onRender.mock.calls[0][0].errors).toEqual([
+      { type: 'data', message: expect.any(String) },
+    ]);
     consoleError.mockRestore();
   });
 });

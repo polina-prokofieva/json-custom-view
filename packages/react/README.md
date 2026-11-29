@@ -21,7 +21,11 @@ export const Viewer = ({ data }) => {
       settings={settings}
       className="json-viewer"
       onRender={({ isRendered, errors }) => {
-        if (!isRendered) console.warn(errors);
+        if (isRendered) return;
+        // `data`: the JSON itself is broken; other types (`settings`,
+        // `usage`, `internal`) can't be fixed by changing the JSON.
+        if (errors.some(({ type }) => type === 'data')) showUploadPage();
+        else console.warn(errors.map(({ message }) => message));
       }}
     />
   );
