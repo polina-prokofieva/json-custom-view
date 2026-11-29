@@ -6,6 +6,7 @@ import {
 } from '../src/api/helpers';
 import { clearSettings, setSettings } from '../src/settings';
 import { clearNotifications, notifications } from '../src/notifications';
+import { TypedError, toGenerateError } from '../src/api/errors';
 
 describe('isNodeElement', () => {
   it('returns true for an object with an appendChild method', () => {
@@ -82,5 +83,39 @@ describe('reportError', () => {
 
     expect(notifications).toEqual([{ type: 'error', text: '42' }]);
     expect(consoleError).toHaveBeenCalledWith('42');
+  });
+});
+
+describe('toGenerateError', () => {
+  it.each(['data', 'settings', 'usage', 'internal'])(
+    'keeps the type of a %s TypedError',
+    (type) => {
+      expect(toGenerateError(new TypedError(type, 'Message'))).toEqual({
+        type,
+        message: 'Message',
+      });
+    }
+  );
+
+  it('reports an unclassified Error as internal', () => {
+    expect(toGenerateError(new TypeError('Cannot read properties'))).toEqual({
+      type: 'internal',
+      message: 'Cannot read properties',
+    });
+  });
+
+  it('reports a thrown non-Error value as internal', () => {
+    expect(toGenerateError('Plain message')).toEqual({
+      type: 'internal',
+      message: 'Plain message',
+    });
+  });
+
+  it('makes TypedError an Error with a type', () => {
+    const error = new TypedError('settings', 'Message');
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error.type).toBe('settings');
+    expect(error.message).toBe('Message');
   });
 });

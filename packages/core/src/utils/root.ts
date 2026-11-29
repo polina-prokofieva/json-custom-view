@@ -1,17 +1,36 @@
 import { getSettings } from '../settings';
 import { isObject } from './isObject';
+import { TypedError } from '../api/errors';
 import { ArrayOrObjectValueType, ObjectValueType, ValueType } from '../types';
 
-export const getDataByRoot = (data: ArrayOrObjectValueType): ValueType => {
-  const settings = getSettings();
-  const { root } = settings;
+const isContainer = (value: ValueType | undefined): value is ArrayOrObjectValueType =>
+  !!value && typeof value === 'object';
 
-  return Array.isArray(root)
-    ? root.reduce(
-      (acc: ValueType, curr: string) => (acc as ObjectValueType)[curr],
-      data
-    )
-    : data;
+/**
+ * Returns the value at `root` in `data`, or `undefined` when the last step
+ * of `root` is missing. Throws a `settings` error when the path breaks
+ * before its last step: a step is missing or its value is not an object or
+ * an array, so the next step can't be read.
+ */
+export const getDataByRoot = (data: ArrayOrObjectValueType): ValueType => {
+  const { root } = getSettings();
+
+  if (!Array.isArray(root)) return data;
+
+  let current: ValueType | undefined = data;
+
+  for (let index = 0; index < root.length; index++) {
+    if (!isContainer(current)) {
+      throw new TypedError(
+        'settings',
+        `Root "${root.join('.')}" breaks at "${root[index - 1]}".`
+      );
+    }
+
+    current = (current as ObjectValueType)[root[index]];
+  }
+
+  return current as ValueType;
 };
 
 /**

@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { generate } from '../src/api/api';
 import { clearSettings } from '../src/settings';
+import * as render from '../src/render/general';
 
 const invalidJson = '{ "a": 1, "include": ["src"], }';
 
@@ -86,7 +87,9 @@ describe('generate with invalid input', () => {
       generate({ a: 1 }, container, { root: 'missing.deeper' })
     ).not.toThrow();
 
-    expect(container.querySelector('.notifications .error')).not.toBeNull();
+    expect(container.querySelector('.notifications .error').textContent).toBe(
+      'Root "missing.deeper" breaks at "missing".'
+    );
     expect(container.querySelector('.main')).toBeNull();
   });
 
@@ -241,10 +244,17 @@ describe('generate return value', () => {
     });
   });
 
-  it('returns the parse error for invalid JSON', () => {
+  it('returns the parse error for invalid JSON as a data error', () => {
     expect(generate(invalidJson, container)).toEqual({
       isRendered: false,
-      errors: [getParseErrorMessage()],
+      errors: [{ type: 'data', message: getParseErrorMessage() }],
+    });
+  });
+
+  it('returns a data error for invalid JSON whatever the settings', () => {
+    expect(generate(invalidJson, container, { root: 'a.b' })).toEqual({
+      isRendered: false,
+      errors: [{ type: 'data', message: getParseErrorMessage() }],
     });
   });
 
@@ -253,7 +263,7 @@ describe('generate return value', () => {
       generate(invalidJson, container, { showNotifications: false })
     ).toEqual({
       isRendered: false,
-      errors: [getParseErrorMessage()],
+      errors: [{ type: 'data', message: getParseErrorMessage() }],
     });
   });
 
@@ -261,37 +271,126 @@ describe('generate return value', () => {
     ['missing', undefined],
     ['null', null],
     ['a selector string', '#main'],
-  ])('returns an error when the node is %s', (_, node) => {
+  ])('returns a usage error when the node is %s', (_, node) => {
     expect(generate({ a: 1 }, node)).toEqual({
       isRendered: false,
       errors: [
-        'The second parameter of the "generate" function should be a node element.',
+        {
+          type: 'usage',
+          message:
+            'The second parameter of the "generate" function should be a node element.',
+        },
       ],
     });
   });
 
-  it('returns the no-data error for a missing root', () => {
+  it.each([
+    ['null', null],
+    ['a string', 'root'],
+    ['an array', ['root']],
+    ['a number', 1],
+  ])('returns a usage error when the settings are %s', (_, settings) => {
+    expect(generate({ a: 1 }, container, settings)).toEqual({
+      isRendered: false,
+      errors: [
+        {
+          type: 'usage',
+          message:
+            'The third parameter of the "generate" function should be an object of settings.',
+        },
+      ],
+    });
+    expect(container.querySelector('.notifications .error')).not.toBeNull();
+    expect(container.querySelector('.main')).toBeNull();
+  });
+
+  it('shows the usage error for settings with the default showNotifications', () => {
+    generate({ a: 1 }, container, { showNotifications: false });
+    container.innerHTML = '';
+    generate({ a: 1 }, container, null);
+
+    expect(container.querySelector('.notifications .error')).not.toBeNull();
+  });
+
+  it('returns a settings error for a missing root', () => {
     expect(generate({ a: 1 }, container, { root: 'missing' })).toEqual({
       isRendered: false,
-      errors: ['There is no data at root "missing".'],
+      errors: [
+        { type: 'settings', message: 'There is no data at root "missing".' },
+      ],
     });
   });
 
-  it('returns the no-data error when there is no data', () => {
+  it.each([
+    ['a missing step', { a: {} }, 'a.b.c', 'Root "a.b.c" breaks at "b".'],
+    ['a missing first step', { a: 1 }, 'missing.deeper', 'Root "missing.deeper" breaks at "missing".'],
+    ['a primitive step', { a: { b: 1 } }, 'a.b.c', 'Root "a.b.c" breaks at "b".'],
+    ['a null step', { a: null }, 'a.b', 'Root "a.b" breaks at "a".'],
+    ['an array index', { a: [{ b: 1 }] }, 'a[1].b', 'Root "a.1.b" breaks at "1".'],
+  ])('returns a settings error when the root breaks at %s', (_, data, root, message) => {
+    expect(generate(data, container, { root })).toEqual({
+      isRendered: false,
+      errors: [{ type: 'settings', message }],
+    });
+    expect(container.querySelector('.notifications .error').textContent).toBe(message);
+    expect(consoleError).toHaveBeenCalledWith(message);
+  });
+
+  it('returns a data error when there is no data', () => {
     expect(generate(undefined, container)).toEqual({
       isRendered: false,
-      errors: ['There is no data to render.'],
+      errors: [{ type: 'data', message: 'There is no data to render.' }],
     });
   });
 
-  it('returns a single error when rendering fails after parsing', () => {
+  it('returns a data error when there is no data even with a root', () => {
+    expect(generate(undefined, container, { root: 'a' })).toEqual({
+      isRendered: false,
+      errors: [{ type: 'data', message: 'There is no data to render.' }],
+    });
+  });
+
+  it('returns a single internal error when transforming fails unexpectedly', () => {
+    // capitalizeKeys fails on an empty key inside transform
     const result = generate({ '': 1 }, container, { capitalizeKeys: true });
 
     expect(result.isRendered).toBe(false);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0]).toBe(
+    expect(result.errors[0].type).toBe('internal');
+    expect(result.errors[0].message).toBe(
       container.querySelector('.notifications .error').textContent
     );
+  });
+
+  it('returns an internal error when rendering throws unexpectedly', () => {
+    const renderData = jest
+      .spyOn(render, 'renderData')
+      .mockImplementation(() => {
+        throw new Error('Unexpected render failure');
+      });
+
+    expect(generate({ a: 1 }, container)).toEqual({
+      isRendered: false,
+      errors: [{ type: 'internal', message: 'Unexpected render failure' }],
+    });
+    expect(container.querySelector('.notifications .error').textContent).toBe(
+      'Unexpected render failure'
+    );
+    expect(container.querySelector('.main')).toBeNull();
+    renderData.mockRestore();
+  });
+
+  it('returns an internal error when a non-Error value is thrown', () => {
+    const renderData = jest
+      .spyOn(render, 'renderData')
+      .mockImplementation(() => {
+        throw 'plain failure';
+      });
+
+    expect(generate({ a: 1 }, container).errors).toEqual([
+      { type: 'internal', message: 'plain failure' },
+    ]);
+    renderData.mockRestore();
   });
 
   it('does not carry errors over between calls', () => {

@@ -1,19 +1,26 @@
 import { renderData, renderNotificationsInto } from '../render/general';
 import { clearNotifications } from '../notifications';
 import { setSettings, checkSettings } from '../settings';
-import { GenerateResultType, SettingsType, ValueType } from '../types';
+import { GenerateError, GenerateResultType, SettingsType, ValueType } from '../types';
+import { isObject } from '../utils/isObject';
 import { convert } from './api';
-import { isNodeElement, getNoDataMessage, reportError } from './helpers';
+import { TypedError, toGenerateError } from './errors';
+import { isNodeElement, reportError } from './helpers';
 
 /**
  * Converts `data` with `customSettings` and renders it into `nodeElement`.
  *
  * Returns `{ isRendered, errors }`: whether the data was rendered and the
- * error messages from the call (empty on success; warnings are not included).
+ * errors from the call (empty on success; warnings are not included).
+ * Each error is `{ type, message }`, where `type` tells what has to change:
+ * - `data`: `data` is not valid JSON or is empty, whatever the settings;
+ * - `settings`: a setting doesn't fit this data, e.g. `root` is not found;
+ * - `usage`: `nodeElement` is not a node element or `customSettings` is
+ *   not an object;
+ * - `internal`: anything unexpected, i.e. a bug in the library.
  *
- * Never throws for invalid input. If `data` is not valid JSON, the settings
- * are broken, there is no data at `root` or the data cannot be rendered,
- * the error is added to `errors`, goes to `console.error` and, if
+ * Never throws for invalid input. On an error, the error is added to
+ * `errors`, its message goes to `console.error` and, if
  * `showNotifications` is on, an error notification is rendered into
  * `nodeElement`. No data is rendered in that case.
  * If `nodeElement` is missing, the error is added to `errors` and logged.
@@ -31,34 +38,45 @@ export const generate = (
   };
 
   if (!isNodeElement(nodeElement)) {
-    const isNotNodeElementErrorMessage = 'The second parameter of the "generate" function should be a node element.';
+    const error: GenerateError = {
+      type: 'usage',
+      message: 'The second parameter of the "generate" function should be a node element.'
+    };
 
-    reportError(isNotNodeElementErrorMessage);
+    reportError(error.message);
     return {
       isRendered: false,
-      errors: [isNotNodeElementErrorMessage]
+      errors: [error]
     };
   }
 
   let mainElement: HTMLElement | null = null;
 
   try {
+    if (customSettings !== undefined && !isObject(customSettings)) {
+      // Fall back to the default settings, so that the notification is
+      // shown according to them and not to the previous call's settings.
+      setSettings();
+      throw new TypedError(
+        'usage',
+        'The third parameter of the "generate" function should be an object of settings.'
+      );
+    }
+
     setSettings(customSettings);
     checkSettings();
 
     const converted = convert(data);
-
-    if (converted === undefined) {
-      throw new Error(getNoDataMessage());
-    }
 
     mainElement = renderData(converted);
 
     result.isRendered = true;
 
   } catch (error) {
-    result.errors.push(error instanceof Error ? error.message : String(error));
-    reportError(error);
+    const generateError = toGenerateError(error);
+
+    result.errors.push(generateError);
+    reportError(generateError.message);
   }
 
   renderNotificationsInto(nodeElement);

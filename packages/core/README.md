@@ -27,14 +27,33 @@ Try it in the [demo app](https://polina-prokofieva.github.io/json-custom-view-ap
 
 Returns an object `{ isRendered, errors }` (`GenerateResultType`):
 
-| **Field**      | **Type**         | **Description**                                                  |
-| -------------- | ---------------- | ---------------------------------------------------------------- |
-| **isRendered** | Boolean          | `true` if the data was rendered into `root`                      |
-| **errors**     | Array of Strings | error messages collected during the call; empty on success      |
+| **Field**      | **Type**                 | **Description**                                     |
+| -------------- | ------------------------ | --------------------------------------------------- |
+| **isRendered** | Boolean                  | `true` if the data was rendered into `root`         |
+| **errors**     | Array of `GenerateError` | errors collected during the call; empty on success  |
+
+Each error is an object `{ type, message }` (`GenerateError`). `message` is the human-readable text that is also logged and shown in the notification. `type` (`GenerateErrorType`) tells what has to change to fix the error:
+
+| **type**     | **Meaning**                                                       | **Examples**                                                                          |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `'data'`     | the JSON in `data` is invalid on its own, whatever the settings   | `data` is not valid JSON; there is no data to render                                  |
+| `'settings'` | a setting is invalid or doesn't fit this JSON                     | there is no data at `root`; the `root` path breaks halfway (`Root "a.b.c" breaks at "b".`) |
+| `'usage'`    | `generate` was called with wrong arguments (a bug in the caller)  | `root` is not a DOM element; `settings` is not an object                              |
+| `'internal'` | anything unexpected, i.e. a bug in json-custom-view               | an unexpected exception while converting or rendering                                 |
+
+Only `'data'` means that the JSON itself has to be fixed, so branch on `type`, not on the message text:
 
 ```js
 const { isRendered, errors } = generate(json, node, settings);
-if (!isRendered) console.warn(errors);
+
+if (!isRendered) {
+  if (errors.some(({ type }) => type === 'data')) {
+    showUploadPage(); // ask for another JSON
+  } else {
+    // keep the settings form open: the JSON is fine
+    console.warn(errors.map(({ message }) => message));
+  }
+}
 ```
 
 `generate` doesn't throw for invalid input. If `data` is not valid JSON, there is no data at `root`, or it can't be converted or rendered, the error is added to `errors`, logged with `console.error` and shown as an error notification in `root` (unless `showNotifications` is `false`). In that case no data is rendered and `isRendered` is `false`. If `root` is missing, the error is added to `errors` and logged. Warnings (for example about wrong settings) are not added to `errors`.
