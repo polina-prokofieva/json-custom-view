@@ -1,6 +1,6 @@
 {
   "name": "@json-custom-view/react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React component for json-custom-view: a customizable JSON viewer that renders JSON as a collapsible tree or tables.",
   "type": "module",
   "main": "dist/index.js",
@@ -58,7 +58,7 @@
     "access": "public"
   },
   "dependencies": {
-    "json-custom-view": "^1.2.6"
+    "json-custom-view": "^2.0.0"
   },
   "peerDependencies": {
     "react": ">=17"
