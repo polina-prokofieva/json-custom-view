@@ -16,8 +16,7 @@
       "package-name": "@json-custom-view/react",
       "component": "json-custom-view-react",
       "changelog-path": "CHANGELOG.md",
-      "bump-minor-pre-major": true,
-      "release-as": "0.2.0"
+      "bump-minor-pre-major": true
     }
   }
 }
