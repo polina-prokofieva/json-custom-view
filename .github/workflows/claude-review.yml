@@ -11,6 +11,9 @@ concurrency:
 jobs:
   claude-review:
     name: Claude Review
+    # Skip release-please Release PRs: they only bump versions and changelogs,
+    # and claude-code-action refuses to run for the github-actions[bot] actor.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
