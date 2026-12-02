@@ -36,10 +36,12 @@ Each error is an object `{ type, message }` (`GenerateError`). `message` is the 
 
 | **type**     | **Meaning**                                                       | **Examples**                                                                          |
 | ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `'data'`     | the JSON in `data` is invalid on its own, whatever the settings   | `data` is not valid JSON; there is no data to render                                  |
-| `'settings'` | a setting is invalid or doesn't fit this JSON                     | there is no data at `root`; the `root` path breaks halfway (`Root "a.b.c" breaks at "b".`) |
-| `'usage'`    | `generate` was called with wrong arguments (a bug in the caller)  | `root` is not a DOM element; `settings` is not an object                              |
-| `'internal'` | anything unexpected, i.e. a bug in json-custom-view               | an unexpected exception while converting or rendering                                 |
+| `'data'`     | the JSON in `data` is invalid on its own, whatever the settings   | `data` is not valid JSON; there is no data to render                                                                          |
+| `'settings'` | a setting is invalid or doesn't fit this JSON                     | there is no data at the `root` setting's path; that path breaks halfway (`Root "a.b.c" breaks at "b".`)                       |
+| `'usage'`    | `generate` was called with wrong arguments (a bug in the caller)  | the `root` argument is not a DOM element; the `settings` argument is not an object                                            |
+| `'internal'` | anything unexpected, i.e. a bug in json-custom-view               | an unexpected exception while converting or rendering                                                                         |
+
+Note that the second argument of `generate` (the DOM node) and the `root` setting (a path in the JSON) are different things.
 
 Only `'data'` means that the JSON itself has to be fixed, so branch on `type`, not on the message text:
 
@@ -48,7 +50,7 @@ const { isRendered, errors } = generate(json, node, settings);
 
 if (!isRendered) {
   if (errors.some(({ type }) => type === 'data')) {
-    showUploadPage(); // ask for another JSON
+    showUploadPage(); // your own code: ask for another JSON
   } else {
     // keep the settings form open: the JSON is fine
     console.warn(errors.map(({ message }) => message));
@@ -56,11 +58,11 @@ if (!isRendered) {
 }
 ```
 
-`generate` doesn't throw for invalid input. If `data` is not valid JSON, there is no data at `root`, or it can't be converted or rendered, the error is added to `errors`, logged with `console.error` and shown as an error notification in `root` (unless `showNotifications` is `false`). In that case no data is rendered and `isRendered` is `false`. If `root` is missing, the error is added to `errors` and logged. Warnings (for example about wrong settings) are not added to `errors`.
+`generate` doesn't throw for invalid input. If `data` is not valid JSON, the `settings` argument is not an object, the path in the `root` setting is not found or breaks halfway, or the data can't be converted or rendered, the error is added to `errors`, logged with `console.error` and shown as an error notification in the `root` DOM node (unless `showNotifications` is `false`). In that case no data is rendered and `isRendered` is `false`. If the `root` DOM node is missing, the error is added to `errors` and logged. Warnings (for example about wrong settings) are not added to `errors`.
 
 ---
 
-`transform(data, settings)` - convert `data` according with converting `settings`. Returns converted Object.
+`transform(data, settings)` - convert `data` according with converting `settings`. Returns converted Object. If only the last step of the `root` setting is missing, it returns `undefined`. If the `root` path breaks before its last step, it throws an `Error` with `type: 'settings'` and a message like `Root "a.b.c" breaks at "b".` Unlike `generate`, it doesn't catch errors.
 
 | **Name**     | **Type** | **Default** | **Description**       |
 | ------------ | -------- | ----------- | --------------------- |
@@ -73,7 +75,7 @@ if (!isRendered) {
 
 | **Name**                  | **Type**             | **Default** | **Description**                                                                                                                                                                                                                                                                                      |
 | ------------------------- | -------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **root**                  | String or Array      | `''`        | root of json which should be presented. Could be `string` or `array`. If it is `""` the whole json will be presented. If it is a `string` will be returned `data[root]`. `Array` is a path to concrete value. E.g. if to use `['key1', 'key2', ... 'keyn']` you will get `data[key1][key2]...[keyn]` |
+| **root**                  | String or Array      | `''`        | root of json which should be presented. Could be `string` or `array`. If it is `""` the whole json will be presented. If it is a `string` will be returned `data[root]`. `Array` is a path to concrete value. E.g. if to use `['key1', 'key2', ... 'keyn']` you will get `data[key1][key2]...[keyn]`. A string can be a path too: `'key1.key2[0]'`. If there is no data at the path, `generate` returns a `'settings'` error |
 | **isFormatKeys**          | Boolean              | `false`     | if it is `true` all keys in CamesCase, snake_case, and kebab-case will be formatted to separate words                                                                                                                                                                                                |
 | **nullAppearence**        | String               | `undefined` | string by which will be replaced `null` values                                                                                                                                                                                                                                                       |
 | **boolAppearence**        | Array of two Strings | `undefined` | array of strings by which will be replaced `true` and `false` values                                                                                                                                                                                                                                 |

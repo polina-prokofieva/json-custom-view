@@ -24,7 +24,7 @@ export const Viewer = ({ data }) => {
         if (isRendered) return;
         // `data`: the JSON itself is broken; other types (`settings`,
         // `usage`, `internal`) can't be fixed by changing the JSON.
-        if (errors.some(({ type }) => type === 'data')) showUploadPage();
+        if (errors.some(({ type }) => type === 'data')) showUploadPage(); // your own code
         else console.warn(errors.map(({ message }) => message));
       }}
     />
@@ -38,7 +38,13 @@ export const Viewer = ({ data }) => {
 | ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **data**     | String or Object                         | JSON string or parsed value to render                                                                                                                                           |
 | **settings** | Object                                   | [json-custom-view settings](https://github.com/polina-prokofieva/json-custom-view/tree/main/packages/core#fields-of-settings-object). Keep it stable (for example with `useMemo`), because a new object renders the view again |
-| **onRender** | `(result: GenerateResultType) => void`   | called after every render with the result of `generate`                                                                                                                         |
+| **onRender** | `(result: GenerateResultType) => void`   | called after every render with the result of `generate`: `{ isRendered, errors }`, where each error is `{ type, message }`. See [errors and their types](https://github.com/polina-prokofieva/json-custom-view/tree/main/packages/core#functions) |
 | other props  | `<div>` attributes                       | passed to the wrapping `<div>`, for example `className`, `style` or `id`                                                                                                        |
 
 The view is rendered again when `data` or `settings` change. React 17 or newer is required.
+
+The types `GenerateResultType`, `GenerateError`, `GenerateErrorType`, `SettingsType` and `ValueType` are re-exported from `json-custom-view`:
+
+```ts
+import type { GenerateError } from '@json-custom-view/react';
+```
