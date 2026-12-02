@@ -1,5 +1,6 @@
 import { describe, expect } from '@jest/globals';
 import { transform } from '../../src/transform';
+import { TypedError } from '../../src/api/errors';
 
 const data = {
   dt_lender_id: 'CMB',
@@ -95,5 +96,21 @@ describe('Root', () => {
         surname: 'Grainger',
       }
     );
+  });
+});
+
+describe('transform with a root that breaks halfway', () => {
+  it('throws a settings TypedError instead of a TypeError', () => {
+    expect(() => transform({ a: {} }, { root: 'a.b.c' })).toThrow(
+      expect.objectContaining({
+        type: 'settings',
+        message: 'Root "a.b.c" breaks at "b".',
+      })
+    );
+    expect(() => transform({ a: {} }, { root: 'a.b.c' })).toThrow(TypedError);
+  });
+
+  it('returns undefined when only the last step is missing', () => {
+    expect(transform({ a: {} }, { root: 'a.b' })).toBe(undefined);
   });
 });

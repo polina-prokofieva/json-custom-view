@@ -66,4 +66,23 @@ describe('JsonCustomView', () => {
     ]);
     consoleError.mockRestore();
   });
+
+  it('reports a root that does not fit the data as a settings error', () => {
+    const onRender = jest.fn();
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    act(() => {
+      root.render(createElement(JsonCustomView, {
+        data: { a: {} },
+        settings: { root: 'a.b.c' },
+        onRender,
+      }));
+    });
+
+    expect(onRender).toHaveBeenCalledWith({
+      isRendered: false,
+      errors: [{ type: 'settings', message: 'Root "a.b.c" breaks at "b".' }],
+    });
+    consoleError.mockRestore();
+  });
 });
