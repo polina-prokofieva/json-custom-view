@@ -3,6 +3,7 @@ import { setSettings } from '../../src/settings';
 import { getDataByRoot, getLastRootKey } from '../../src/utils/root';
 import { isRootTable } from '../../src/utils/root';
 import { generateKeyForInnerArray } from '../../src/render/object';
+import { TypedError } from '../../src/api/errors';
 
 const tableData = [{ a: 1, b: 2 }, { a: 3, b: 4 }];
 
@@ -167,6 +168,37 @@ describe('getDataByRoot from string as path', () => {
       '@code': '076',
       '#text': '-25',
     });
+  });
+});
+
+describe('getDataByRoot when the path breaks', () => {
+  const getError = () => {
+    try {
+      getDataByRoot(twoLevelsData);
+    } catch (error) {
+      return error;
+    }
+    return null;
+  };
+
+  it.each([
+    ['a missing step', ['ex', 'p1'], 'Root "ex.p1" breaks at "ex".'],
+    ['a missing nested step', 'third.p44.x', 'Root "third.p44.x" breaks at "p44".'],
+    ['a primitive step', 'third.p1.x', 'Root "third.p1.x" breaks at "p1".'],
+    ['a null step', 'third.p2.x', 'Root "third.p2.x" breaks at "p2".'],
+    ['a string step', 'fifth.0', 'Root "fifth.0" breaks at "fifth".'],
+  ])('throws a settings error for %s', (_, root, message) => {
+    setSettings({ root });
+    const error = getError();
+
+    expect(error).toBeInstanceOf(TypedError);
+    expect(error.type).toBe('settings');
+    expect(error.message).toBe(message);
+  });
+
+  it('returns undefined when only the last step is missing', () => {
+    setSettings({ root: 'third.p44' });
+    expect(getDataByRoot(twoLevelsData)).toBe(undefined);
   });
 });
 

@@ -1,9 +1,15 @@
 import { useEffect, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { generate } from 'json-custom-view';
-import type { GenerateResultType, SettingsType, ValueType } from 'json-custom-view';
+import type {
+  GenerateError,
+  GenerateErrorType,
+  GenerateResultType,
+  SettingsType,
+  ValueType,
+} from 'json-custom-view';
 
-export type { GenerateResultType, SettingsType, ValueType };
+export type { GenerateError, GenerateErrorType, GenerateResultType, SettingsType, ValueType };
 
 export interface JsonCustomViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** JSON string or already parsed value to render. */
