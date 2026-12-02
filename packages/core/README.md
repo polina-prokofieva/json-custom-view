@@ -34,12 +34,12 @@ Returns an object `{ isRendered, errors }` (`GenerateResultType`):
 
 Each error is an object `{ type, message }` (`GenerateError`). `message` is the human-readable text that is also logged and shown in the notification. `type` (`GenerateErrorType`) tells what has to change to fix the error:
 
-| **type**     | **Meaning**                                                       | **Examples**                                                                          |
-| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `'data'`     | the JSON in `data` is invalid on its own, whatever the settings   | `data` is not valid JSON; there is no data to render                                                                          |
-| `'settings'` | a setting is invalid or doesn't fit this JSON                     | there is no data at the `root` setting's path; that path breaks halfway (`Root "a.b.c" breaks at "b".`)                       |
-| `'usage'`    | `generate` was called with wrong arguments (a bug in the caller)  | the `root` argument is not a DOM element; the `settings` argument is not an object                                            |
-| `'internal'` | anything unexpected, i.e. a bug in json-custom-view               | an unexpected exception while converting or rendering                                                                         |
+| **type**     | **Meaning**                                                      | **Examples**                                                                                            |
+| ------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `'data'`     | the JSON in `data` is invalid on its own, whatever the settings  | `data` is not valid JSON; there is no data to render                                                    |
+| `'settings'` | a setting is invalid or doesn't fit this JSON                    | there is no data at the `root` setting's path; that path breaks halfway (`Root "a.b.c" breaks at "b".`) |
+| `'usage'`    | `generate` was called with wrong arguments (a bug in the caller) | the `root` argument is not a DOM element; the `settings` argument is not an object                      |
+| `'internal'` | anything unexpected, i.e. a bug in json-custom-view              | an unexpected exception while converting or rendering                                                   |
 
 Note that the second argument of `generate` (the DOM node) and the `root` setting (a path in the JSON) are different things.
 
