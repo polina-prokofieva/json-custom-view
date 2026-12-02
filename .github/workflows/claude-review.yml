@@ -11,6 +11,10 @@ concurrency:
 jobs:
   claude-review:
     name: Claude Review
+    # claude-code-action refuses PRs opened by bots (release-please,
+    # Dependabot). A job skipped by "if" counts as passing for the required
+    # "Claude Review" check, so those PRs are not blocked.
+    if: github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     permissions:
       contents: read
