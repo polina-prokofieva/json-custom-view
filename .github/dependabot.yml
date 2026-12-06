@@ -10,6 +10,12 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # TypeScript majors need manual migration (the build uses ts-loader),
+    # so Dependabot only proposes minor and patch updates for it.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       dev-dependencies:
         dependency-type: development
