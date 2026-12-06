@@ -54,6 +54,7 @@
     "url": "https://github.com/polina-prokofieva/json-custom-view/issues"
   },
   "homepage": "https://github.com/polina-prokofieva/json-custom-view/tree/main/packages/react#readme",
+  "funding": "https://github.com/sponsors/polina-prokofieva",
   "publishConfig": {
     "access": "public"
   },
