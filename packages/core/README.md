@@ -12,7 +12,7 @@ A customizable JSON viewer for the browser. It renders JSON data as a collapsibl
 
 ---
 
-[![json-custom-view renders JSON as a collapsible tree: expanding and collapsing nodes](https://raw.githubusercontent.com/polina-prokofieva/json-custom-view/main/docs/demo.gif)](https://polina-prokofieva.github.io/json-custom-view-app/)
+[![json-custom-view renders JSON as a collapsible tree, with a nested array shown as a table](https://raw.githubusercontent.com/polina-prokofieva/json-custom-view/main/docs/demo.gif)](https://polina-prokofieva.github.io/json-custom-view-app/)
 
 Try it in the [demo app](https://polina-prokofieva.github.io/json-custom-view-app/) ([source code](https://github.com/polina-prokofieva/json-custom-view-app)).
 
