@@ -8,7 +8,7 @@
 
 A customizable JSON viewer for the browser. It renders JSON data as a collapsible HTML tree or tables, with settings to hide, format and transform values. Written in TypeScript, with no runtime dependencies.
 
-[![json-custom-view in the demo app: rendered JSON on the left, the settings form on the right](docs/screenshot.png)](https://polina-prokofieva.github.io/json-custom-view-app/)
+[![json-custom-view renders JSON as a collapsible tree: expanding and collapsing nodes](docs/demo.gif)](https://polina-prokofieva.github.io/json-custom-view-app/)
 
 Try it in the [demo app](https://polina-prokofieva.github.io/json-custom-view-app/) ([source code](https://github.com/polina-prokofieva/json-custom-view-app)).
 
