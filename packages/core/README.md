@@ -4,6 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/json-custom-view.svg)](https://www.npmjs.com/package/json-custom-view)
 [![license](https://img.shields.io/npm/l/json-custom-view.svg)](https://github.com/polina-prokofieva/json-custom-view/blob/main/packages/core/package.json)
 [![CI](https://github.com/polina-prokofieva/json-custom-view/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/polina-prokofieva/json-custom-view/actions/workflows/test.yml)
+[![Sponsor](https://img.shields.io/github/sponsors/polina-prokofieva?label=Sponsor&logo=GitHub)](https://github.com/sponsors/polina-prokofieva)
 
 A customizable JSON viewer for the browser. It renders JSON data as a collapsible HTML tree or tables, with settings to hide, format and transform values. Written in TypeScript, with no runtime dependencies.
 
@@ -132,3 +133,7 @@ generate(addresses, root, { arraysAsTable: [''] });
 ---
 
 Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/polina-prokofieva/json-custom-view/blob/main/CONTRIBUTING.md) to get started, and please follow the [Code of Conduct](https://github.com/polina-prokofieva/json-custom-view/blob/main/CODE_OF_CONDUCT.md). To report a security issue, see [SECURITY.md](https://github.com/polina-prokofieva/json-custom-view/blob/main/SECURITY.md).
+
+## Support the project
+
+If json-custom-view is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/polina-prokofieva). Thank you!

@@ -49,6 +49,7 @@
     "url": "https://github.com/polina-prokofieva/json-custom-view/issues"
   },
   "homepage": "https://github.com/polina-prokofieva/json-custom-view/tree/main/packages/core#readme",
+  "funding": "https://github.com/sponsors/polina-prokofieva",
   "browserslist": [
     "last 2 chrome versions",
     "last 2 firefox versions",
