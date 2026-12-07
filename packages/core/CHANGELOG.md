@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/polina-prokofieva/json-custom-view/compare/json-custom-view-v2.0.0...json-custom-view-v2.1.0) (2026-12-07)
+
+
+### Features
+
+* add aria-expanded and tree roles to collapsible nodes ([#45](https://github.com/polina-prokofieva/json-custom-view/issues/45)) ([1ac3ace](https://github.com/polina-prokofieva/json-custom-view/commit/1ac3ace6d51becf32a0f8e90115cff145e052a4c)), closes [#41](https://github.com/polina-prokofieva/json-custom-view/issues/41)
+
 ## [2.0.0](https://github.com/polina-prokofieva/json-custom-view/compare/json-custom-view-v1.2.6...json-custom-view-v2.0.0) (2026-12-02)
 
 
