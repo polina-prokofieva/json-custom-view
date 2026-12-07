@@ -42,3 +42,7 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 ## Support the project
 
 If json-custom-view is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/polina-prokofieva). Thank you!
+
+## Commercial support
+
+Need a custom feature, help integrating json-custom-view into your product, or a priority fix? I take on paid work around the library on a case-by-case basis. Get in touch through [my GitHub profile](https://github.com/polina-prokofieva).
