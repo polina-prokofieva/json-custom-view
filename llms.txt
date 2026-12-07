@@ -1,0 +1,83 @@
+# json-custom-view
+
+> A customizable JSON viewer for the browser, made to show JSON to people who don't read JSON. It renders data as a readable collapsible tree, and arrays of objects as tables, with settings to hide, rename, format and transform values. Written in TypeScript, zero runtime dependencies, styles included in the bundle (no CSS import needed). A React wrapper is published as `@json-custom-view/react`.
+
+Packages:
+
+- `json-custom-view`: the framework-agnostic core (vanilla JS/TS, browser DOM). Install with `npm install json-custom-view`.
+- `@json-custom-view/react`: the React component `JsonCustomView` (React 17 or newer). Install with `npm install @json-custom-view/react`; it depends on the core package.
+
+Vanilla usage:
+
+```js
+import { generate } from 'json-custom-view';
+
+const node = document.querySelector('#viewer');
+const { isRendered, errors } = generate(json, node, {
+  isFormatKeys: true,             // "firstName" -> "first Name"
+  capitalizeKeys: true,           // -> "First Name"
+  nullAppearence: '—',
+  boolAppearence: ['Yes', 'No'],
+  hidePropertiesByKey: ['id'],
+  arraysAsTable: ['orders'],      // show the "orders" array of objects as a table
+});
+```
+
+React usage:
+
+```jsx
+import { useMemo } from 'react';
+import { JsonCustomView } from '@json-custom-view/react';
+
+export const Viewer = ({ data }) => {
+  // keep settings stable: a new object renders the view again
+  const settings = useMemo(() => ({ isFormatKeys: true, arraysAsTable: ['orders'] }), []);
+  return <JsonCustomView data={data} settings={settings} className="json-viewer" />;
+};
+```
+
+Things to know:
+
+- The API is `generate(data, nodeElement, settings?)` and `transform(data, settings?)`. `data` can be a JSON string or an already parsed value.
+- `generate` never throws for invalid input. It returns `{ isRendered, errors }`, where each error is `{ type, message }` and `type` is `'data'` (the JSON itself is invalid), `'settings'` (a setting doesn't fit this JSON, e.g. the `root` path is not found), `'usage'` (wrong arguments) or `'internal'` (a library bug). Branch on `type`, not on the message text.
+- On an error nothing is rendered; the message is logged with `console.error` and shown as a notification inside the node unless `showNotifications: false`.
+- The `root` setting (a path in the JSON) is not the DOM node passed as the second argument of `generate`.
+- `transform` returns the converted object without rendering and, unlike `generate`, can throw.
+- `JsonCustomView` props: `data`, `settings`, `onRender(result)` (called with the `generate` result after every render), plus any `<div>` attributes. It re-exports the types `SettingsType`, `ValueType`, `GenerateResultType`, `GenerateError`, `GenerateErrorType`.
+
+Settings (all optional):
+
+- `root` (string or string[], default whole JSON): path to the part to show, e.g. `'user.addresses[0]'` or `['user', 'addresses']`.
+- `isFormatKeys` (boolean, default `false`): turn camelCase, snake_case and kebab-case keys into separate words.
+- `capitalizeKeys` (boolean): start every key with a capital letter.
+- `nullAppearence` (string): text shown instead of `null` (note the spelling "Appearence").
+- `boolAppearence` ([string, string]): texts shown instead of `true` and `false`.
+- `hidePropertiesByKey` (string[]): hide fields with these keys.
+- `hidePropertiesByValue` (string[]): hide fields with these values.
+- `hideEmpty` (boolean, default `true`): hide empty objects and arrays, including ones that became empty after hiding.
+- `isMergeSingleFields` (boolean, default `false`): merge an object with one field or an array with one element into its parent.
+- `arraysAsTable` (string[], default `[]`): keys of arrays of objects to show as tables. For a root array use the last key of `root`, or `''` if `root` is not set.
+- `keysForArrays` (object): `{ arrayKey: 'propertyName' }`, use that property of each element as its label instead of the index. Root arrays work as for `arraysAsTable`.
+- `showNotifications` (boolean, default `true`): show errors and warnings inside the node.
+
+The rendered tree is keyboard accessible: keys are focusable with Tab, ↑/↓ move between keys and →/← open and close nodes while focus is inside the view.
+
+## Docs
+
+- [Core README](https://github.com/polina-prokofieva/json-custom-view/blob/main/packages/core/README.md): full API, error types and settings table
+- [React README](https://github.com/polina-prokofieva/json-custom-view/blob/main/packages/react/README.md): `JsonCustomView` component and props
+- [TypeScript types](https://github.com/polina-prokofieva/json-custom-view/blob/main/packages/core/src/api/api.d.ts): exact signatures of `generate`, `transform` and `SettingsType`
+
+## Links
+
+- [npm: json-custom-view](https://www.npmjs.com/package/json-custom-view)
+- [npm: @json-custom-view/react](https://www.npmjs.com/package/@json-custom-view/react)
+- [GitHub repository](https://github.com/polina-prokofieva/json-custom-view)
+- [Live demo](https://polina-prokofieva.github.io/json-custom-view-app/): load any JSON, adjust settings and copy the resulting settings object
+- [Demo app source](https://github.com/polina-prokofieva/json-custom-view-app)
+
+## Optional
+
+- [Article: I built a JSON viewer for people who don't read JSON](https://dev.to/polina-prokofieva/i-built-a-json-viewer-for-people-who-dont-read-json-1md7): why the library exists and how it is meant to be used
+- [Changelog: core](https://github.com/polina-prokofieva/json-custom-view/blob/main/packages/core/CHANGELOG.md)
+- [Changelog: React](https://github.com/polina-prokofieva/json-custom-view/blob/main/packages/react/CHANGELOG.md)
