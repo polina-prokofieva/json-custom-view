@@ -90,3 +90,91 @@ describe('render a root object', () => {
     expect(keyTexts(main)).toStrictEqual(['a', 'b']);
   });
 });
+
+describe('accessibility tree', () => {
+  const press = (element, key) =>
+    element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
+  it('adds tree, treeitem and group roles', () => {
+    const main = render({ a: 1, b: { c: 2 } }, {});
+
+    expect(main.getAttribute('role')).toBe('tree');
+    const fields = main.querySelectorAll('.field');
+    expect([...fields].map((field) => field.getAttribute('role'))).toStrictEqual(
+      ['treeitem', 'treeitem', 'treeitem']
+    );
+    expect(
+      main.querySelector('.field.object > .value').getAttribute('role')
+    ).toBe('group');
+  });
+
+  it('makes fields, not keys, focusable', () => {
+    const main = render({ a: 1, b: { c: 2 } }, {});
+
+    main.querySelectorAll('.field').forEach((field) => {
+      expect(field.getAttribute('tabindex')).toBe('0');
+    });
+    expect(main.querySelector('.key[tabindex]')).toBeNull();
+  });
+
+  it('sets aria-expanded only on objects and arrays', () => {
+    const main = render({ a: 1, b: { c: 2 }, d: [1], e: null }, {});
+    const [a, b, , d, e] = main.querySelectorAll('.field');
+
+    expect(a.hasAttribute('aria-expanded')).toBe(false);
+    expect(b.getAttribute('aria-expanded')).toBe('false');
+    expect(d.getAttribute('aria-expanded')).toBe('false');
+    expect(e.hasAttribute('aria-expanded')).toBe(false);
+  });
+
+  it('labels objects and arrays with their key only', () => {
+    const main = render({ b: { c: 2 } }, {});
+
+    expect(main.querySelector('.field').getAttribute('aria-label')).toBe('b');
+  });
+
+  it('keeps aria-expanded in sync with clicks, closing nested nodes too', () => {
+    const main = render({ b: { c: { d: 1 } } }, {});
+    const [outer, inner] = main.querySelectorAll('.field.object');
+    const keyOf = (field) => field.querySelector(':scope > .key');
+
+    keyOf(outer).click();
+    keyOf(inner).click();
+    expect(outer.getAttribute('aria-expanded')).toBe('true');
+    expect(inner.getAttribute('aria-expanded')).toBe('true');
+
+    keyOf(outer).click();
+    expect(outer.getAttribute('aria-expanded')).toBe('false');
+    expect(inner.getAttribute('aria-expanded')).toBe('false');
+    expect(inner.classList).not.toContain('opened');
+  });
+
+  it('keeps aria-expanded in sync with the arrow keys', () => {
+    document.body.appendChild(container);
+    const main = render({ b: { c: 2 } }, {});
+    const field = main.querySelector('.field');
+
+    field.focus();
+    press(field, 'ArrowRight');
+    expect(field.getAttribute('aria-expanded')).toBe('true');
+    expect(field.classList).toContain('opened');
+
+    press(field, 'ArrowDown');
+    expect(document.activeElement.textContent).toBe('c:2');
+
+    press(document.activeElement, 'ArrowUp');
+    press(field, 'ArrowLeft');
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    expect(field.classList).not.toContain('opened');
+    container.remove();
+  });
+
+  it('makes objects inside table cells trees of their own', () => {
+    const main = render(
+      { rows: [{ a: { b: 1 } }] },
+      { arraysAsTable: ['rows'] }
+    );
+
+    expect(main.querySelector('td > .cell').getAttribute('role')).toBe('tree');
+  });
+});

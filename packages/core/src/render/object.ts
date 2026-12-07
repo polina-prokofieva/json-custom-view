@@ -5,28 +5,34 @@ import { getSettings, getOldKey } from '../settings';
 import styles from '../assets/style.module.less';
 import { ArrayOrObjectValueType, ObjectValueType, ValueType } from '../types';
 
+// The `opened` class and `aria-expanded` are always set together, so that
+// the chevron and the state read by screen readers can't get out of sync.
+const setOpened = (fieldElement: HTMLElement, opened: boolean): void => {
+  fieldElement.classList.toggle(styles.opened, opened);
+  fieldElement.setAttribute('aria-expanded', String(opened));
+};
+
 export const openField = (fieldElement: HTMLElement): void => {
-  fieldElement.classList.add(styles.opened);
+  setOpened(fieldElement, true);
 };
 
 export const closeField = (fieldElement: HTMLElement): void => {
-  fieldElement.classList.remove(styles.opened);
+  setOpened(fieldElement, false);
 };
 
 export const isOpen = (fieldElement: HTMLElement): boolean =>
   fieldElement.classList.contains(styles.opened);
 
 export const toggleVisibility = (fieldElement: HTMLElement): void => {
-  fieldElement.classList.toggle(styles.opened);
+  const opened = !isOpen(fieldElement);
+  setOpened(fieldElement, opened);
 
-  if (!fieldElement.classList.contains(styles.opened)) {
-    const allOpenedChildren = fieldElement.querySelectorAll(
+  if (!opened) {
+    const allOpenedChildren = fieldElement.querySelectorAll<HTMLElement>(
       `.${styles.opened}`
     );
 
-    allOpenedChildren.forEach((element) => {
-      element.classList.remove(styles.opened);
-    });
+    allOpenedChildren.forEach((element) => closeField(element));
   }
 };
 
@@ -58,16 +64,22 @@ export const renderObject = (
   specialKeys?: string
 ): HTMLElement => {
   const settings = getSettings();
-  const mainElement = createSimpleDOMElement('div', null, className);
+  // Children of a node form a group; any other list (the root, or an
+  // object inside a table cell) is a tree of its own.
+  const mainElement = createSimpleDOMElement('div', null, className, {
+    role: className === styles.value ? 'group' : 'tree',
+  });
 
   for (const key in data) {
     const value = (data as ObjectValueType)[key];
     const type = Array.isArray(value) ? 'array' : typeof value;
 
-    const objectElement = createSimpleDOMElement('div', null, [
-      styles.field,
-      styles[value === null ? 'null' : type],
-    ]);
+    const objectElement = createSimpleDOMElement(
+      'div',
+      null,
+      [styles.field, styles[value === null ? 'null' : type]],
+      { role: 'treeitem', tabindex: '0' }
+    );
 
     const { arraysAsTable } = settings;
     const oldKey = getOldKey(key);
@@ -88,6 +100,14 @@ export const renderObject = (
     });
 
     objectElement.appendChild(fragment);
+
+    if (typeof value === 'object' && value !== null) {
+      // Without a label, the name of the node would be the text of all of
+      // its children.
+      objectElement.setAttribute('aria-label', keyElement.textContent);
+      closeField(objectElement);
+    }
+
     keyElement.addEventListener('click', () => toggleVisibility(objectElement));
 
     mainElement.appendChild(objectElement);
@@ -117,9 +137,7 @@ const renderField = (
   }: { specialKeyForInnerArray: string | null; renderAsTable: boolean }
 ): { keyElement: HTMLElement; fragment: DocumentFragment } => {
   const fragment = document.createDocumentFragment();
-  const keyElement = createSimpleDOMElement('span', key, styles.key, {
-    tabindex: '0',
-  });
+  const keyElement = createSimpleDOMElement('span', key, styles.key);
 
   if (typeof value === 'object' && value !== null) {
     fragment.appendChild(keyElement);

@@ -60,7 +60,7 @@ Settings (all optional):
 - `keysForArrays` (object): `{ arrayKey: 'propertyName' }`, use that property of each element as its label instead of the index. Root arrays work as for `arraysAsTable`.
 - `showNotifications` (boolean, default `true`): show errors and warnings inside the node.
 
-The rendered tree is keyboard accessible: keys are focusable with Tab, ↑/↓ move between keys and →/← open and close nodes while focus is inside the view.
+The rendered tree is keyboard and screen reader accessible: keys are focusable with Tab, ↑/↓ move between keys and →/← open and close nodes while focus is inside the view. It uses the ARIA roles `tree`, `treeitem` and `group`, with `aria-expanded` on objects and arrays.
 
 ## Docs
 

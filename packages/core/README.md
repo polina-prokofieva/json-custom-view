@@ -109,6 +109,8 @@ generate(JSONdata, root, settings);
 
 Keys of the rendered data can be focused with <kbd>Tab</kbd>. While focus is inside the rendered view, <kbd>↑</kbd> and <kbd>↓</kbd> move between visible keys, and <kbd>→</kbd> and <kbd>←</kbd> open and close objects and arrays.
 
+The view uses the ARIA tree roles: the root is a `tree`, each key with its value is a `treeitem` and the children of an object or array are a `group`. Objects and arrays have `aria-expanded`, so screen readers announce whether they are open.
+
 Arrow keys pressed outside the view are not handled, so they keep working as usual on the rest of the page (scrolling, inputs). Before version 1.2.1 the view listened for arrow keys on the whole page.
 
 ## Root arrays
