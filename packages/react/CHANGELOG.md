@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1](https://github.com/polina-prokofieva/json-custom-view/compare/json-custom-view-react-v0.2.0...json-custom-view-react-v0.2.1) (2026-12-07)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * json-custom-view bumped from ^2.0.0 to ^2.1.0
+
 ## [0.2.0](https://github.com/polina-prokofieva/json-custom-view/compare/json-custom-view-react-v0.1.0...json-custom-view-react-v0.2.0) (2026-12-02)
 
 

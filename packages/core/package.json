@@ -1,6 +1,6 @@
 {
   "name": "json-custom-view",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Customizable JSON viewer for the browser. Renders JSON data as a collapsible HTML tree or tables, with settings to hide, format and transform values. Written in TypeScript, no dependencies.",
   "main": "build/api.js",
   "types": "build/api.d.ts",
