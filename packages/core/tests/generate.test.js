@@ -199,7 +199,7 @@ describe('keyboard navigation listeners', () => {
     document.body.appendChild(container);
     generate({ a: 1, b: { c: 2 } }, container);
 
-    const [first, second] = container.querySelectorAll('.main > .field > .key');
+    const [first, second] = container.querySelectorAll('.main > .field');
     first.focus();
     first.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })

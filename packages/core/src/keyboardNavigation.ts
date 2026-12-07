@@ -32,7 +32,8 @@ const getAllVisibleKeys = (mainElement: HTMLElement): HTMLElement[] => {
 
   const keys: HTMLElement[] = fields
     .map((fieldNode: HTMLElement) => {
-      const ownKey = fieldNode.querySelector<HTMLElement>(`.${styles.key}`);
+      // The field itself is focusable, not the key span inside it.
+      const ownKey = fieldNode;
       if (isOpen(fieldNode)) {
         return [
           ownKey,
@@ -60,7 +61,7 @@ export const onKeyPress = (
     .replace('Arrow', '')
     .toLocaleLowerCase() as DirectionType;
 
-  const fieldElement = activeElement?.parentElement;
+  const fieldElement = activeElement;
   const allVisibleKeys = getAllVisibleKeys(mainElement);
   const indexOfFocusElement = allVisibleKeys.indexOf(activeElement);
 
