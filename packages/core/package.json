@@ -60,7 +60,7 @@
     "@babel/preset-env": "^7.20.2",
     "@babel/preset-typescript": "^7.21.0",
     "@jest/globals": "^30.5.2",
-    "cross-env": "^7.0.3",
+    "cross-env": "^10.1.0",
     "css-loader": "^6.7.3",
     "expect": "^30.5.2",
     "html-loader": "^4.2.0",
